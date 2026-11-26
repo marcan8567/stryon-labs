@@ -397,6 +397,7 @@ ${CTA("Want this for your team?", "Book a call and we'll map your first automati
   });
 }
 
-fs.writeFileSync(path.join(out, "favicon.svg"), LOGO.replace('width="30" height="30" ', ""));
+// A standalone SVG file needs the xmlns attribute, or browsers won't show it as an image.
+fs.writeFileSync(path.join(out, "favicon.svg"), LOGO.replace('width="30" height="30" ', 'xmlns="http://www.w3.org/2000/svg" '));
 fs.writeFileSync(path.join(out, "robots.txt"), "User-agent: *\nAllow: /\n");
 console.log("built");
