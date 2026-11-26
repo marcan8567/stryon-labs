@@ -34,6 +34,8 @@ const ICONS = {
   code: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13 6l-2 12"/>',
   loop: '<path d="M4 12a8 8 0 0 1 13.7-5.6L20 8M20 4v4h-4M20 12a8 8 0 0 1-13.7 5.6L4 16M4 20v-4h4"/>',
   clock: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
+  device: '<rect x="2" y="4" width="14" height="11" rx="2"/><rect x="16" y="8" width="6" height="12" rx="1.5"/><path d="M6 19h6"/>',
+  media: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>',
   arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
 };
 const glyph = (name) => `<span class="glyph">${svg(ICONS[name])}</span>`;
@@ -111,7 +113,7 @@ const FLOW_CARD = `<div class="flow-card" aria-label="Example: an automated lead
 page({
   file: "index.html",
   title: "Stryon Labs | AI Automation & Digital Systems Agency",
-  description: "AI agents, workflow automation and data systems that take repetitive work off your team. Designed, built and run by Stryon Labs.",
+  description: "AI agents, automation, web and app development and content creation that take repetitive work off your team. By Stryon Labs.",
   current: "/",
   body: `<section class="hero">
   <div class="wrap hero-grid">
@@ -130,11 +132,13 @@ page({
     <span class="kicker">What we build</span>
     <h2>From manual busywork to systems that run themselves.</h2>
     <p class="lead">We work with operations, sales and marketing teams to find the work that repeats, and hand it to software that's reliable, documented and yours.</p>
-    <div class="grid grid-4">
+    <div class="grid grid-3">
       <div class="card">${glyph("agent")}<h3>AI agents</h3><p>Agents that research leads, sort inboxes and draft replies, with a human check where it matters.</p></div>
       <div class="card">${glyph("flow")}<h3>Workflow automation</h3><p>CRM, forms, email, billing and project tools working as one, instead of copy and paste.</p></div>
       <div class="card">${glyph("data")}<h3>Data pipelines</h3><p>Clean data flowing from every tool into one place, ready for reporting and AI.</p></div>
       <div class="card">${glyph("chart")}<h3>Reporting systems</h3><p>Dashboards and weekly summaries that update themselves and land in Slack.</p></div>
+      <div class="card">${glyph("device")}<h3>Web &amp; app development</h3><p>Fast websites, customer portals and internal apps, built to plug straight into your systems.</p></div>
+      <div class="card">${glyph("media")}<h3>Content creation</h3><p>Video, images and copy for your website and social channels, produced with AI and finished by people.</p></div>
     </div>
   </div>
 </section>
@@ -180,11 +184,11 @@ ${CTA()}`,
 page({
   file: "services/index.html",
   title: "Services | Stryon Labs",
-  description: "AI agents, workflow automation, data pipelines and reporting systems, designed and built by Stryon Labs.",
+  description: "AI agents, workflow automation, data pipelines, reporting, web and app development and content creation by Stryon Labs.",
   current: "/services/",
   body: `<section class="page-head"><div class="wrap">
   <span class="kicker">Services</span>
-  <h1>Four ways we take busywork off your team.</h1>
+  <h1>Everything your team needs to work smarter.</h1>
   <p class="lead">Every project starts with a short discovery phase, so we automate what saves the most time first.</p>
 </div></section>
 <section style="padding-top:24px"><div class="wrap">
@@ -193,6 +197,8 @@ page({
     <div class="card">${glyph("flow")}<h3>Workflow automation</h3><p>Lead routing, onboarding sequences, invoice handling and approvals, connected across your CRM, email and project tools.</p><ul><li>n8n, Make or Zapier</li><li>Error alerts and retries</li><li>Documented for your team</li></ul></div>
     <div class="card">${glyph("data")}<h3>Data pipelines</h3><p>Syncing and cleaning data between tools, removing duplicates and building one source of truth.</p><ul><li>Airtable, BigQuery or Postgres</li><li>Daily quality checks</li><li>Ready for reporting and AI</li></ul></div>
     <div class="card">${glyph("chart")}<h3>Reporting systems</h3><p>Self-updating dashboards and weekly summaries for sales, marketing and operations.</p><ul><li>Looker Studio or Notion</li><li>AI-written weekly summaries</li><li>Delivered to Slack or email</li></ul></div>
+    <div class="card">${glyph("device")}<h3>Web &amp; app development</h3><p>Marketing websites, customer portals and internal tools, designed to load fast and connect to your CRM and automations.</p><ul><li>Next.js, React and React Native</li><li>Headless CMS for your team</li><li>Forms that feed your CRM directly</li></ul></div>
+    <div class="card">${glyph("media")}<h3>Content creation</h3><p>Video, images and copy for your website, ads and social channels. AI speeds up production; people keep it on brand.</p><ul><li>Short videos and product explainers</li><li>Images and social graphics</li><li>Website, email and ad copy</li></ul></div>
   </div>
   <div class="actions" style="margin-top:40px">${book("btn")}<a class="btn btn-ghost" href="/pricing/">See packages</a></div>
 </div></section>
