@@ -74,8 +74,8 @@ ${body}
     </div>
     <nav aria-label="Footer">${footerNav}<a href="${MAIL}">Contact</a></nav>
     <p class="demo-note">Stryon Labs is a fictional company. This website is a demo, made by Marc Cantacuzene to show what
-      <a href="https://growth-audit-ai.vercel.app">Growth Audit AI</a> does. It does not offer real services, and its articles and
-      prices are made up.</p>
+      <a href="https://growth-audit-ai.vercel.app">Growth Audit AI</a> does. It does not offer real services. Its clients (Contoso, Fabrikam, Northwind Traders),
+      reviews, case study, articles and prices are all made up.</p>
   </div>
 </footer>
 </body>
@@ -86,7 +86,7 @@ ${body}
   fs.writeFileSync(target, html);
 }
 
-// Reviews and the case study use Microsoft's well-known fictional sample companies, and are labelled as made up.
+// Reviews and the case study use Microsoft's well-known fictional sample companies; the footer on every page says they are made up.
 const REVIEWS = [
   { quote: "Our reps used to spend the first hour of every day on research. Now the brief is waiting in HubSpot before they open their laptop.", name: "Priya Raman", role: "Head of Sales", company: "Fabrikam" },
   { quote: "Stryon mapped our onboarding in a week and automated the boring half of it. New clients get a smoother start and my team gets their Mondays back.", name: "Tom Becker", role: "Operations Lead", company: "Contoso" },
@@ -188,7 +188,6 @@ page({
     <div class="grid grid-3">
 ${REVIEWS.map((r) => `      <figure class="card quote"><div class="stars" aria-label="5 out of 5">★★★★★</div><blockquote>${r.quote}</blockquote><figcaption><span class="avatar">${r.name.split(" ").map((w) => w[0]).join("")}</span><span><strong>${r.name}</strong><br>${r.role}, ${r.company}</span></figcaption></figure>`).join("\n")}
     </div>
-    <p class="fiction-note">Contoso, Fabrikam and Northwind Traders are fictional sample companies, and these reviews are made up, like Stryon Labs itself.</p>
   </div>
 </section>
 
@@ -319,7 +318,6 @@ page({
   <h2>The result</h2>
   <p>Reps now spend about 3 minutes checking a brief instead of 25 minutes writing one. Across the team that frees around 31 hours a week, which Fabrikam put back into follow-ups and outbound.</p>
   <blockquote class="pull">"${REVIEWS[0].quote}" <cite>${REVIEWS[0].name}, ${REVIEWS[0].role}, ${REVIEWS[0].company}</cite></blockquote>
-  <p class="fiction-note">Fabrikam is a fictional sample company, and this case study is made up, like Stryon Labs itself.</p>
 </article></div>
 ${CTA("Want results like this?", "Book a call and we'll find your first automation together.")}`,
 });
