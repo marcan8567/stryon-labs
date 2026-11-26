@@ -1,19 +1,48 @@
 // Generates the static Stryon Labs site (a fictional agency used as the demo audit target).
 // Usage: node build.js .
+//
+// The site is deliberately decent but not perfect, so Growth Audit AI has something real to find:
+// no customer proof or testimonials, no social profiles, and only a small blog.
 const fs = require("fs");
 const path = require("path");
-const out = process.argv[2];
+const out = process.argv[2] || ".";
 
-const LOGO = `<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#10131c"/><path d="M22 9.5H12.5a3.25 3.25 0 0 0 0 6.5h7a3.25 3.25 0 0 1 0 6.5H10" fill="none" stroke="#b9c2fb" stroke-width="3" stroke-linecap="round"/><circle cx="22" cy="9.5" r="2" fill="#3a55f0"/></svg>`;
+const MAIL = "mailto:hello@stryonlabs.example"; // .example can never receive mail
+const LOGO = `<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#0f1220"/><path d="M22 9.5H12.5a3.25 3.25 0 0 0 0 6.5h7a3.25 3.25 0 0 1 0 6.5H10" fill="none" stroke="#b9c2fb" stroke-width="3" stroke-linecap="round"/><circle cx="22" cy="9.5" r="2" fill="#3a55f0"/></svg>`;
+const LOGO_DARK = LOGO.replace('fill="#0f1220"', 'fill="#23283f"');
 
 const NAV = [
   ["/services/", "Services"],
+  ["/pricing/", "Packages"],
   ["/about/", "About"],
   ["/blog/", "Blog"],
 ];
 
+const svg = (d, size = 22) =>
+  `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICONS = {
+  agent: '<rect x="5" y="7" width="14" height="11" rx="3"/><path d="M12 7V4M9 12h.01M15 12h.01M9.5 15.5h5"/>',
+  flow: '<rect x="3" y="4" width="6" height="5" rx="1.5"/><rect x="15" y="15" width="6" height="5" rx="1.5"/><path d="M6 9v4a2 2 0 0 0 2 2h7"/>',
+  data: '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',
+  chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  form: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+  search: '<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/>',
+  crm: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 11h5M18.5 8.5v5"/>',
+  bell: '<path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/>',
+  map: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
+  pen: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/>',
+  code: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13 6l-2 12"/>',
+  loop: '<path d="M4 12a8 8 0 0 1 13.7-5.6L20 8M20 4v4h-4M20 12a8 8 0 0 1-13.7 5.6L4 16M4 20v-4h4"/>',
+  clock: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+};
+const glyph = (name) => `<span class="glyph">${svg(ICONS[name])}</span>`;
+const arrow = svg(ICONS.arrow, 18);
+const book = (cls = "btn", label = "Book a call") => `<a class="${cls}" href="${MAIL}">${label} ${arrow}</a>`;
+
 function page({ file, title, description, current, body }) {
   const nav = NAV.map(([href, label]) => `<a href="${href}"${current === href ? ' aria-current="page"' : ""}>${label}</a>`).join("");
+  const footerNav = NAV.map(([href, label]) => `<a href="${href}">${label}</a>`).join("");
   const html = `<!doctype html>
 <html lang="en">
 <head>
@@ -29,7 +58,7 @@ function page({ file, title, description, current, body }) {
 <header class="site-header">
   <div class="wrap">
     <a class="brand" href="/">${LOGO}Stryon Labs</a>
-    <nav class="nav" aria-label="Main">${nav}</nav>
+    <nav class="nav" aria-label="Main">${nav}${book("btn")}</nav>
   </div>
 </header>
 <main>
@@ -38,13 +67,13 @@ ${body}
 <footer class="site-footer">
   <div class="wrap">
     <div>
-      <strong>Stryon Labs</strong><br>
-      AI automation &amp; digital systems
+      <a class="brand" href="/">${LOGO_DARK}Stryon Labs</a>
+      AI automation &amp; digital systems for growing teams.
     </div>
-    <nav aria-label="Footer">${nav}</nav>
+    <nav aria-label="Footer">${footerNav}<a href="${MAIL}">Contact</a></nav>
     <p class="demo-note">Stryon Labs is a fictional company. This website is a demo, made by Marc Cantacuzene to show what
-      <a href="https://growth-audit-ai.vercel.app">Growth Audit AI</a> does. It does not offer real services, and the people and
-      articles on it are made up.</p>
+      <a href="https://growth-audit-ai.vercel.app">Growth Audit AI</a> does. It does not offer real services, and its articles and
+      prices are made up.</p>
   </div>
 </footer>
 </body>
@@ -55,127 +84,194 @@ ${body}
   fs.writeFileSync(target, html);
 }
 
-const glyph = (d) => `<span class="glyph"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg></span>`;
-const ICONS = {
-  agent: '<rect x="5" y="7" width="14" height="11" rx="3"/><path d="M12 7V4M9 12h.01M15 12h.01M9.5 15.5h5"/>',
-  flow: '<rect x="3" y="4" width="6" height="5" rx="1.5"/><rect x="15" y="15" width="6" height="5" rx="1.5"/><path d="M6 9v4a2 2 0 0 0 2 2h7"/>',
-  data: '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',
-  chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
-};
+const CTA = (title = "Find the work your team shouldn't be doing.", text = "A 30-minute call, a list of automation ideas, no obligation.") => `<section>
+  <div class="wrap">
+    <div class="cta-band">
+      <div>
+        <h2>${title}</h2>
+        <p>${text}</p>
+      </div>
+      ${book("btn btn-light", "Book a free call")}
+    </div>
+  </div>
+</section>`;
 
-const HERO_ART = `<svg class="hero-art" viewBox="0 0 400 400" aria-hidden="true">
-  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a55f0"/><stop offset="1" stop-color="#b9c2fb"/></linearGradient></defs>
-  <rect x="20" y="20" width="360" height="360" rx="48" fill="#10131c"/>
-  ${[0, 1, 2, 3, 4, 5].map((i) => `<path d="M60 ${110 + i * 36} C 150 ${60 + i * 36}, 250 ${170 + i * 36}, 340 ${110 + i * 36}" fill="none" stroke="url(#g)" stroke-width="${3 - i * 0.3}" opacity="${1 - i * 0.12}"/>`).join("\n  ")}
-  <circle cx="340" cy="110" r="9" fill="#3a55f0"/><circle cx="60" cy="290" r="6" fill="#b9c2fb"/>
-</svg>`;
+const FLOW_CARD = `<div class="flow-card" aria-label="Example: an automated lead intake workflow">
+  <div class="flow-head"><strong>Lead intake</strong><span class="live">Running</span></div>
+  <ol class="flow-steps">
+    <li><span class="ic">${svg(ICONS.form, 20)}</span><span><span class="t">New form submission</span><br><span class="m">Website contact form</span></span><span class="ok">Done</span></li>
+    <li><span class="ic">${svg(ICONS.search, 20)}</span><span><span class="t">Research the company</span><br><span class="m">AI agent reads their website</span></span><span class="ok">Done</span></li>
+    <li><span class="ic">${svg(ICONS.crm, 20)}</span><span><span class="t">Create deal in HubSpot</span><br><span class="m">With size, industry and fit score</span></span><span class="ok">Done</span></li>
+    <li><span class="ic">${svg(ICONS.bell, 20)}</span><span><span class="t">Alert the right rep</span><br><span class="m">Slack, with a suggested reply</span></span><span class="run">Running</span></li>
+  </ol>
+  <div class="flow-foot"><span>Built with n8n + Claude</span><span>Avg. run: 41 s</span></div>
+  <div class="float-tag"><span>${svg(ICONS.clock, 16)}</span>Zero copy and paste</div>
+</div>`;
 
-// Homepage. Deliberately imperfect for the demo audit: a vague headline, one call to action,
-// no pricing, no customer proof, no social links and a long meta description.
+// Homepage
 page({
   file: "index.html",
   title: "Stryon Labs | AI Automation & Digital Systems Agency",
-  description:
-    "Stryon Labs is an AI automation and digital systems agency. We design, build and run AI agents, workflow automations, data pipelines and reporting systems for modern teams that want to grow faster.",
+  description: "AI agents, workflow automation and data systems that take repetitive work off your team. Designed, built and run by Stryon Labs.",
   current: "/",
   body: `<section class="hero">
   <div class="wrap hero-grid">
     <div>
-      <h1>Intelligent systems for ambitious teams.</h1>
-      <p>We design and build the AI agents, automations and data systems that quietly run the busy parts of your business.</p>
-      <a class="btn" href="mailto:hello@stryonlabs.example">Book a call</a>
+      <span class="pill"><b>New</b> Agentic workflows for sales teams</span>
+      <h1>Your busiest work, <span>running on its own.</span></h1>
+      <p>Stryon Labs designs and builds the AI agents, automations and data systems that take repetitive work off your team, so people can focus on customers.</p>
+      <div class="actions">${book("btn")}<a class="btn btn-ghost" href="/services/">See what we build</a></div>
     </div>
-    ${HERO_ART}
+    ${FLOW_CARD}
   </div>
 </section>
 
 <section class="dark">
   <div class="wrap">
-    <span class="kicker">What we do</span>
+    <span class="kicker">What we build</span>
     <h2>From manual busywork to systems that run themselves.</h2>
-    <p class="lead">We work with operations, sales and marketing teams to find the work that repeats, and hand it to software.</p>
-    <div class="grid grid-2">
-      <div class="card">${glyph(ICONS.agent)}<h3>AI agents</h3><p>Agents that research leads, answer routine questions, sort inboxes and draft replies, with a human in the loop where it matters.</p></div>
-      <div class="card">${glyph(ICONS.flow)}<h3>Workflow automation</h3><p>Connected tools instead of copy and paste: CRM, forms, email, billing and project tools working as one.</p></div>
-      <div class="card">${glyph(ICONS.data)}<h3>Data pipelines</h3><p>Clean, reliable data flowing from every tool into one place, ready for reporting and AI.</p></div>
-      <div class="card">${glyph(ICONS.chart)}<h3>Reporting systems</h3><p>Dashboards that update themselves, so the weekly report writes itself.</p></div>
+    <p class="lead">We work with operations, sales and marketing teams to find the work that repeats, and hand it to software that's reliable, documented and yours.</p>
+    <div class="grid grid-4">
+      <div class="card">${glyph("agent")}<h3>AI agents</h3><p>Agents that research leads, sort inboxes and draft replies, with a human check where it matters.</p></div>
+      <div class="card">${glyph("flow")}<h3>Workflow automation</h3><p>CRM, forms, email, billing and project tools working as one, instead of copy and paste.</p></div>
+      <div class="card">${glyph("data")}<h3>Data pipelines</h3><p>Clean data flowing from every tool into one place, ready for reporting and AI.</p></div>
+      <div class="card">${glyph("chart")}<h3>Reporting systems</h3><p>Dashboards and weekly summaries that update themselves and land in Slack.</p></div>
     </div>
   </div>
 </section>
 
 <section>
   <div class="wrap">
+    <span class="kicker">Use cases</span>
+    <h2>Built around how your team actually works.</h2>
+    <div class="grid grid-3">
+      <div class="card"><span class="team">Sales</span><h3>Every lead researched before the first call</h3><ul><li>Lead enrichment and fit scoring</li><li>Meeting notes straight into the CRM</li><li>Follow-up drafts after every call</li></ul></div>
+      <div class="card"><span class="team">Marketing</span><h3>Campaigns that report on themselves</h3><ul><li>Weekly performance summaries</li><li>Content repurposed across channels</li><li>Clean lists, no duplicate contacts</li></ul></div>
+      <div class="card"><span class="team">Operations</span><h3>Handoffs that never get dropped</h3><ul><li>Client onboarding on autopilot</li><li>Invoices created from finished projects</li><li>Approvals in Slack, not email threads</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
     <span class="kicker">How we work</span>
     <h2>Small steps, shipped fast.</h2>
+    <p class="lead">No six-month projects. We ship the first automation in weeks, then build on what works.</p>
     <ol class="steps">
-      <li><span class="num">01</span><h3>Map</h3><p>We map how work moves through your team today and where it gets stuck.</p></li>
-      <li><span class="num">02</span><h3>Design</h3><p>We pick the few automations with the biggest payoff and design them with you.</p></li>
-      <li><span class="num">03</span><h3>Build</h3><p>We build, test and document each system, one at a time.</p></li>
-      <li><span class="num">04</span><h3>Run</h3><p>We monitor, improve and extend what we built as your team grows.</p></li>
+      <li><span class="num">01</span>${glyph("map")}<h3>Map</h3><p>We map how work moves through your team and where it gets stuck.</p></li>
+      <li><span class="num">02</span>${glyph("pen")}<h3>Design</h3><p>We pick the few automations with the biggest payoff and design them with you.</p></li>
+      <li><span class="num">03</span>${glyph("code")}<h3>Build</h3><p>We build, test and document each system, one at a time.</p></li>
+      <li><span class="num">04</span>${glyph("loop")}<h3>Run</h3><p>We monitor, improve and extend what we built as your team grows.</p></li>
     </ol>
   </div>
 </section>
 
-<section>
+<section style="padding-top:0">
   <div class="wrap">
     <span class="kicker">Our stack</span>
     <h2>We work with the tools you already use.</h2>
-    <div class="stack"><span>n8n</span><span>Make</span><span>Zapier</span><span>OpenAI</span><span>Anthropic</span><span>Google Workspace</span><span>HubSpot</span><span>Airtable</span><span>Notion</span><span>Slack</span><span>Python</span><span>BigQuery</span></div>
+    <div class="stack"><span>n8n</span><span>Make</span><span>Zapier</span><span>OpenAI</span><span>Anthropic</span><span>Google Workspace</span><span>HubSpot</span><span>Salesforce</span><span>Airtable</span><span>Notion</span><span>Slack</span><span>Python</span><span>BigQuery</span></div>
   </div>
 </section>
 
-<section class="dark cta">
-  <div class="wrap">
-    <div>
-      <h2>Ready to automate?</h2>
-      <p class="lead">Tell us what slows your team down.</p>
-    </div>
-    <a class="btn" style="background:#fff;color:#10131c" href="mailto:hello@stryonlabs.example">Book a call</a>
-  </div>
-</section>`,
+${CTA()}`,
 });
 
+// Services
 page({
   file: "services/index.html",
   title: "Services | Stryon Labs",
   description: "AI agents, workflow automation, data pipelines and reporting systems, designed and built by Stryon Labs.",
   current: "/services/",
   body: `<section class="page-head"><div class="wrap">
-  <h1>Services</h1>
-  <p class="lead">Four ways we help teams spend less time on busywork. Every project starts with a short discovery phase.</p>
+  <span class="kicker">Services</span>
+  <h1>Four ways we take busywork off your team.</h1>
+  <p class="lead">Every project starts with a short discovery phase, so we automate what saves the most time first.</p>
 </div></section>
 <section style="padding-top:24px"><div class="wrap">
   <div class="grid grid-2" style="margin-top:0">
-    <div class="card">${glyph(ICONS.agent)}<h3>AI agents</h3><p>Lead research and enrichment, inbox triage, first-line support answers, meeting notes and follow-ups. Built on OpenAI or Anthropic models, with clear rules and a review step.</p></div>
-    <div class="card">${glyph(ICONS.flow)}<h3>Workflow automation</h3><p>Lead routing, onboarding sequences, invoice handling and internal approvals, connected across your CRM, email and project tools with n8n, Make or Zapier.</p></div>
-    <div class="card">${glyph(ICONS.data)}<h3>Data pipelines</h3><p>Syncing and cleaning data between tools, de-duplicating contacts and building a single source of truth in Airtable or BigQuery.</p></div>
-    <div class="card">${glyph(ICONS.chart)}<h3>Reporting systems</h3><p>Self-updating dashboards and weekly summaries for sales, marketing and operations, delivered to Slack or email.</p></div>
+    <div class="card">${glyph("agent")}<h3>AI agents</h3><p>Agents with one clear job each: researching leads, triaging inboxes, answering routine questions, writing meeting notes and follow-ups.</p><ul><li>Built on Claude or GPT models</li><li>Clear rules and a review step</li><li>Logs of every decision</li></ul></div>
+    <div class="card">${glyph("flow")}<h3>Workflow automation</h3><p>Lead routing, onboarding sequences, invoice handling and approvals, connected across your CRM, email and project tools.</p><ul><li>n8n, Make or Zapier</li><li>Error alerts and retries</li><li>Documented for your team</li></ul></div>
+    <div class="card">${glyph("data")}<h3>Data pipelines</h3><p>Syncing and cleaning data between tools, removing duplicates and building one source of truth.</p><ul><li>Airtable, BigQuery or Postgres</li><li>Daily quality checks</li><li>Ready for reporting and AI</li></ul></div>
+    <div class="card">${glyph("chart")}<h3>Reporting systems</h3><p>Self-updating dashboards and weekly summaries for sales, marketing and operations.</p><ul><li>Looker Studio or Notion</li><li>AI-written weekly summaries</li><li>Delivered to Slack or email</li></ul></div>
   </div>
-  <p class="lead" style="margin-top:40px">Projects are scoped individually. <a href="mailto:hello@stryonlabs.example">Get in touch</a> for a quote.</p>
-</div></section>`,
+  <div class="actions" style="margin-top:40px">${book("btn")}<a class="btn btn-ghost" href="/pricing/">See packages</a></div>
+</div></section>
+${CTA()}`,
 });
 
+// Packages (the reader looks for /pricing/)
+page({
+  file: "pricing/index.html",
+  title: "Packages | Stryon Labs",
+  description: "Three ways to work with Stryon Labs: an automation audit, a build sprint or an ongoing partnership.",
+  current: "/pricing/",
+  body: `<section class="page-head"><div class="wrap">
+  <span class="kicker">Packages</span>
+  <h1>Start small. Grow when it works.</h1>
+  <p class="lead">Fixed prices for the first steps, so you know what you'll spend before we start.</p>
+</div></section>
+<section style="padding-top:24px"><div class="wrap">
+  <div class="plans">
+    <div class="plan"><h3>Automation Audit</h3><div class="price">€1,500</div><p>One-off, two weeks</p><ul><li>Interviews with your team</li><li>Map of your key workflows</li><li>Ranked list of automation ideas</li><li>Estimated hours saved for each</li></ul>${book("btn btn-ghost", "Book the audit")}</div>
+    <div class="plan featured"><h3>Build Sprint</h3><div class="price">€4,800 <small>from</small></div><p>Four to six weeks</p><ul><li>Two or three automations built</li><li>Testing with real data</li><li>Documentation and training</li><li>30 days of support</li></ul>${book("btn btn-light", "Plan a sprint")}</div>
+    <div class="plan"><h3>Systems Partner</h3><div class="price">€1,200 <small>/ month</small></div><p>Ongoing, cancel monthly</p><ul><li>Monitoring and fixes</li><li>One new automation a month</li><li>Monthly review call</li><li>Priority support in Slack</li></ul>${book("btn btn-ghost", "Talk to us")}</div>
+  </div>
+  <div class="faq">
+    <h2 style="font-size:30px">Questions</h2>
+    <details><summary>Do we need to change our tools?</summary><p>No. We build on the tools you already use and only suggest new ones when they clearly save time.</p></details>
+    <details><summary>Who owns what you build?</summary><p>You do. Everything runs in your accounts and is documented, so your team can maintain it without us.</p></details>
+    <details><summary>Is our data safe with AI?</summary><p>We use business plans that don't train on your data, keep sensitive steps rule-based, and add a human check where mistakes are costly.</p></details>
+    <details><summary>How fast will we see results?</summary><p>The first automation usually goes live within three weeks of starting a Build Sprint.</p></details>
+  </div>
+</div></section>
+${CTA("Not sure where to start?", "Book a call and we'll suggest the first automation worth building.")}`,
+});
+
+// About
 page({
   file: "about/index.html",
   title: "About | Stryon Labs",
   description: "Stryon Labs is a small team of engineers and operators building AI automation for growing companies.",
   current: "/about/",
   body: `<section class="page-head"><div class="wrap">
-  <h1>About Stryon Labs</h1>
-  <p class="lead">We're a small team of engineers and operators. We started Stryon Labs because we kept seeing smart people spend their days copying data between tools.</p>
+  <span class="kicker">About</span>
+  <h1>We started Stryon Labs to end copy and paste.</h1>
+  <p class="lead">We're a small team of engineers and operators. We kept seeing smart people spend their days moving data between tools, so we started building the systems to do it for them.</p>
 </div></section>
-<section style="padding-top:24px"><div class="wrap">
+<section style="padding-top:24px" class="values"><div class="wrap">
   <div class="grid grid-3" style="margin-top:0">
-    <div class="card"><h3 style="margin-top:0">Practical</h3><p>We automate what saves real hours, not what looks impressive in a demo.</p></div>
-    <div class="card"><h3 style="margin-top:0">Transparent</h3><p>Every system we build is documented, so your team understands and owns it.</p></div>
-    <div class="card"><h3 style="margin-top:0">Careful with AI</h3><p>AI where it helps, rules where they're safer, and a human check where mistakes are costly.</p></div>
+    <div class="card"><h3>Practical</h3><p>We automate what saves real hours, not what looks impressive in a demo.</p></div>
+    <div class="card"><h3>Transparent</h3><p>Every system we build is documented, so your team understands and owns it.</p></div>
+    <div class="card"><h3>Careful with AI</h3><p>AI where it helps, rules where they're safer, and a human check where mistakes are costly.</p></div>
   </div>
-</div></section>`,
+  <div class="actions" style="margin-top:40px">${book("btn", "Work with us")}</div>
+</div></section>
+${CTA()}`,
 });
 
+// Blog
 const POSTS = [
   {
+    slug: "agentic-workflows-for-sales-teams",
+    tag: "Agents",
+    title: "Agentic workflows for sales teams: where to start",
+    date: "2026-11-10",
+    shown: "10 November 2026",
+    summary: "Three agent workflows that save sales reps hours every week, and the one we'd build first.",
+    body: `<p>Sales teams ask us for "an AI agent" more than anything else. The good news: sales is full of repetitive research and admin that agents handle well. The trick is to start narrow.</p>
+<h2>1. Lead research before the first call</h2>
+<p>An agent reads a new lead's website, LinkedIn page and recent news, and writes a short brief into the CRM. Reps walk into every call prepared, without the 20 minutes of tab-hopping.</p>
+<h2>2. Meeting notes and follow-ups</h2>
+<p>After each call, an agent turns the transcript into notes, next steps and a draft follow-up email. The rep reviews and sends it.</p>
+<h2>3. Pipeline hygiene</h2>
+<p>An agent flags deals with no activity, missing fields or overdue next steps, and nudges the owner in Slack.</p>
+<h2>Where we'd start</h2>
+<p>Lead research. It has a clear input, a clear output and a human who reads every result, which makes it easy to trust and improve.</p>`,
+  },
+  {
     slug: "ai-agents-are-not-chatbots",
+    tag: "Agents",
     title: "AI agents are not chatbots",
     date: "2026-02-12",
     shown: "12 February 2026",
@@ -188,6 +284,7 @@ const POSTS = [
   },
   {
     slug: "automate-the-boring-handoffs",
+    tag: "Automation",
     title: "Automate the boring handoffs first",
     date: "2025-11-03",
     shown: "3 November 2025",
@@ -206,12 +303,13 @@ page({
   description: "Notes on AI agents, automation and digital systems from the Stryon Labs team.",
   current: "/blog/",
   body: `<section class="page-head"><div class="wrap">
-  <h1>Blog</h1>
-  <p class="lead">Notes on AI agents, automation and digital systems.</p>
+  <span class="kicker">Blog</span>
+  <h1>Notes on agents, automation and systems.</h1>
 </div></section>
 <section style="padding-top:24px"><div class="wrap posts">
-${POSTS.map((p) => `  <a href="/blog/${p.slug}/"><article class="card"><time datetime="${p.date}">${p.shown}</time><h3 style="margin-top:6px">${p.title}</h3><p>${p.summary}</p></article></a>`).join("\n")}
-</div></section>`,
+${POSTS.map((p) => `  <a href="/blog/${p.slug}/"><article class="card"><span class="tag">${p.tag}</span><time datetime="${p.date}">${p.shown}</time><h3>${p.title}</h3><p>${p.summary}</p></article></a>`).join("\n")}
+</div></section>
+${CTA()}`,
 });
 
 for (const p of POSTS) {
@@ -220,14 +318,11 @@ for (const p of POSTS) {
     title: `${p.title} | Stryon Labs`,
     description: p.summary,
     current: "/blog/",
-    body: `<div class="wrap"><article class="article" style="padding-top:72px"><time datetime="${p.date}">${p.shown}</time><h1>${p.title}</h1>${p.body}</article></div>`,
+    body: `<div class="wrap"><article class="article"><span class="tag">${p.tag}</span><time datetime="${p.date}">${p.shown}</time><h1>${p.title}</h1>${p.body}</article></div>
+${CTA("Want this for your team?", "Book a call and we'll map your first automation together.")}`,
   });
 }
 
 fs.writeFileSync(path.join(out, "favicon.svg"), LOGO.replace('width="30" height="30" ', ""));
 fs.writeFileSync(path.join(out, "robots.txt"), "User-agent: *\nAllow: /\n");
-fs.writeFileSync(
-  path.join(out, "README.md"),
-  "# Stryon Labs (fictional)\n\nA made-up AI automation agency, used as the demo website for [Growth Audit AI](https://growth-audit-ai.vercel.app). It does not offer real services. The site is plain static HTML and CSS, deliberately imperfect so the audit has something to find. Pages are hidden from search engines (`noindex`).\n",
-);
 console.log("built");
