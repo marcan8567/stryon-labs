@@ -104,8 +104,7 @@ const FLOW_CARD = `<div class="flow-card" aria-label="Example: an automated lead
     <li><span class="ic">${svg(ICONS.crm, 20)}</span><span><span class="t">Create deal in HubSpot</span><br><span class="m">With size, industry and fit score</span></span><span class="ok">Done</span></li>
     <li><span class="ic">${svg(ICONS.bell, 20)}</span><span><span class="t">Alert the right rep</span><br><span class="m">Slack, with a suggested reply</span></span><span class="run">Running</span></li>
   </ol>
-  <div class="flow-foot"><span>Built with n8n + Claude</span><span>Avg. run: 41 s</span></div>
-  <div class="float-tag"><span>${svg(ICONS.clock, 16)}</span>Zero copy and paste</div>
+  <div class="flow-foot"><span></span><span>Avg. run: 41 s</span></div>
 </div>`;
 
 // Homepage
