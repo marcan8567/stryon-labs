@@ -75,7 +75,9 @@ ${body}
     <nav aria-label="Footer">${footerNav}<a href="${MAIL}">Contact</a></nav>
     <p class="demo-note">Stryon Labs is a fictional company. This website is a demo, made by Marc Cantacuzene to show what
       <a href="https://growth-audit-ai.vercel.app">Growth Audit AI</a> does. It does not offer real services. Its clients (Contoso, Fabrikam, Northwind Traders),
-      reviews, case study, articles and prices are all made up.</p>
+      reviews, case study, articles and prices are all made up.
+      <a href="https://growth-audit-ai.vercel.app/legal-notice">Legal notice</a> ·
+      <a href="https://growth-audit-ai.vercel.app/privacy">Privacy policy</a></p>
   </div>
 </footer>
 </body>
