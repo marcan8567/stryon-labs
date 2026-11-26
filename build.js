@@ -44,7 +44,7 @@ const book = (cls = "btn", label = "Book a call") => `<a class="${cls}" href="${
 
 function page({ file, title, description, current, body }) {
   const nav = NAV.map(([href, label]) => `<a href="${href}"${current === href ? ' aria-current="page"' : ""}>${label}</a>`).join("");
-  const footerNav = NAV.map(([href, label]) => `<a href="${href}">${label}</a>`).join("");
+  const footerNav = [...NAV, ["/case-studies/fabrikam-lead-research/", "Case study"]].map(([href, label]) => `<a href="${href}">${label}</a>`).join("");
   const html = `<!doctype html>
 <html lang="en">
 <head>
@@ -85,6 +85,13 @@ ${body}
   fs.mkdirSync(path.dirname(target), { recursive: true });
   fs.writeFileSync(target, html);
 }
+
+// Reviews and the case study use Microsoft's well-known fictional sample companies, and are labelled as made up.
+const REVIEWS = [
+  { quote: "Our reps used to spend the first hour of every day on research. Now the brief is waiting in HubSpot before they open their laptop.", name: "Priya Raman", role: "Head of Sales", company: "Fabrikam" },
+  { quote: "Stryon mapped our onboarding in a week and automated the boring half of it. New clients get a smoother start and my team gets their Mondays back.", name: "Tom Becker", role: "Operations Lead", company: "Contoso" },
+  { quote: "The weekly report used to take me half a day. Now it arrives in Slack every Monday at 8, written and checked.", name: "Lucía Ortega", role: "Marketing Manager", company: "Northwind Traders" },
+];
 
 const CTA = (title = "Find the work your team shouldn't be doing.", text = "A 30-minute call, a list of automation ideas, no obligation.") => `<section>
   <div class="wrap">
@@ -152,6 +159,36 @@ page({
       <div class="card"><span class="team">Marketing</span><h3>Campaigns that report on themselves</h3><ul><li>Weekly performance summaries</li><li>Content repurposed across channels</li><li>Clean lists, no duplicate contacts</li></ul></div>
       <div class="card"><span class="team">Operations</span><h3>Handoffs that never get dropped</h3><ul><li>Client onboarding on autopilot</li><li>Invoices created from finished projects</li><li>Approvals in Slack, not email threads</li></ul></div>
     </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <span class="kicker">Case study</span>
+    <a class="case-feature" href="/case-studies/fabrikam-lead-research/">
+      <div>
+        <span class="team">Fabrikam · Sales</span>
+        <h2>How Fabrikam's sales team cut lead research from 25 minutes to 3.</h2>
+        <p class="lead">An AI agent now researches every inbound lead and writes a brief into HubSpot before the rep's first call.</p>
+        <span class="text-link">Read the case study ${arrow}</span>
+      </div>
+      <dl class="stats">
+        <div><dt>Research time per lead</dt><dd>−88%</dd></div>
+        <div><dt>Hours saved per week</dt><dd>31</dd></div>
+        <div><dt>Live in</dt><dd>3 weeks</dd></div>
+      </dl>
+    </a>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <span class="kicker">What clients say</span>
+    <h2>Teams that got their time back.</h2>
+    <div class="grid grid-3">
+${REVIEWS.map((r) => `      <figure class="card quote"><div class="stars" aria-label="5 out of 5">★★★★★</div><blockquote>${r.quote}</blockquote><figcaption><span class="avatar">${r.name.split(" ").map((w) => w[0]).join("")}</span><span><strong>${r.name}</strong><br>${r.role}, ${r.company}</span></figcaption></figure>`).join("\n")}
+    </div>
+    <p class="fiction-note">Contoso, Fabrikam and Northwind Traders are fictional sample companies, and these reviews are made up, like Stryon Labs itself.</p>
   </div>
 </section>
 
@@ -253,6 +290,38 @@ page({
   <div class="actions" style="margin-top:40px">${book("btn", "Work with us")}</div>
 </div></section>
 ${CTA()}`,
+});
+
+// Case study (fictional client, labelled as such)
+page({
+  file: "case-studies/fabrikam-lead-research/index.html",
+  title: "Case study: Fabrikam lead research | Stryon Labs",
+  description: "How an AI research agent cut Fabrikam's lead research from 25 minutes to 3 per lead.",
+  current: "",
+  body: `<div class="wrap"><article class="article">
+  <span class="tag">Case study</span><span class="tag">Sales</span>
+  <h1>How Fabrikam's sales team cut lead research from 25 minutes to 3</h1>
+  <dl class="stats stats-light">
+    <div><dt>Research time per lead</dt><dd>−88%</dd></div>
+    <div><dt>Hours saved per week</dt><dd>31</dd></div>
+    <div><dt>Live in</dt><dd>3 weeks</dd></div>
+  </dl>
+  <h2>The problem</h2>
+  <p>Fabrikam's eight sales reps handled around 90 inbound leads a week. Before each first call, a rep spent about 25 minutes reading the lead's website, LinkedIn page and news to prepare. That was more than a working day per rep, every week, spent on research instead of selling.</p>
+  <h2>What we built</h2>
+  <p>In a three-week Build Sprint we built an AI research agent connected to Fabrikam's website forms and HubSpot:</p>
+  <ul>
+    <li>When a lead comes in, the agent reads the company's website and recent news.</li>
+    <li>It writes a one-page brief into the HubSpot deal: what the company does, its size, likely needs and good opening questions.</li>
+    <li>It scores the fit and alerts the right rep in Slack, with the brief attached.</li>
+    <li>Reps rate each brief with one click, and the ratings are used to improve the prompts every month.</li>
+  </ul>
+  <h2>The result</h2>
+  <p>Reps now spend about 3 minutes checking a brief instead of 25 minutes writing one. Across the team that frees around 31 hours a week, which Fabrikam put back into follow-ups and outbound.</p>
+  <blockquote class="pull">"${REVIEWS[0].quote}" <cite>${REVIEWS[0].name}, ${REVIEWS[0].role}, ${REVIEWS[0].company}</cite></blockquote>
+  <p class="fiction-note">Fabrikam is a fictional sample company, and this case study is made up, like Stryon Labs itself.</p>
+</article></div>
+${CTA("Want results like this?", "Book a call and we'll find your first automation together.")}`,
 });
 
 // Blog

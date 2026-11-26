@@ -166,3 +166,25 @@ time { color: var(--ink-soft); font-size: 14px; }
   .site-footer nav { justify-content: flex-start; }
 }
 @media (prefers-reduced-motion: reduce) { .live::before { animation: none; } .btn, .card { transition: none; } }
+
+/* Case study feature and reviews */
+.case-feature { display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px; align-items: center; background: var(--white); border: 1px solid var(--line); border-radius: 24px; padding: 44px; text-decoration: none; transition: border-color 0.2s; }
+.case-feature:hover { border-color: var(--lilac); }
+.case-feature h2 { margin-top: 16px; }
+.text-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 22px; font-weight: 650; color: var(--cobalt); }
+.stats { display: grid; gap: 14px; margin: 0; }
+.stats div { background: var(--ink); color: var(--white); border-radius: 16px; padding: 18px 22px; }
+.stats dt { font-size: 14px; color: #a9b0c6; }
+.stats dd { margin: 2px 0 0; font-size: 36px; font-weight: 800; letter-spacing: -0.03em; }
+.stats-light { grid-template-columns: repeat(3, 1fr); margin: 8px 0 12px; }
+.quote { display: flex; flex-direction: column; margin: 0; }
+.stars { color: #f5b301; letter-spacing: 2px; font-size: 16px; }
+.quote blockquote { margin: 14px 0 22px; font-size: 18px; line-height: 1.55; flex: 1; }
+.quote figcaption { display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--ink-soft); }
+.quote figcaption strong { color: var(--ink); }
+.avatar { width: 42px; height: 42px; border-radius: 50%; background: var(--cobalt-soft); color: var(--cobalt); font-weight: 750; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.fiction-note { margin-top: 22px; font-size: 13px; color: var(--ink-soft); }
+.article ul { padding-left: 22px; }
+.pull { margin: 32px 0; padding: 22px 26px; border-left: 4px solid var(--cobalt); background: var(--white); border-radius: 0 14px 14px 0; font-size: 20px; line-height: 1.5; }
+.pull cite { display: block; margin-top: 10px; font-size: 14px; font-style: normal; color: var(--ink-soft); }
+@media (max-width: 900px) { .case-feature { grid-template-columns: 1fr; padding: 28px; } .stats-light { grid-template-columns: 1fr; } }
